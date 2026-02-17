@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="icon" href="/images/brouse.png">
+</head>
+
+<body>
+
+<div class="dashboard-header">
+    WiFi Monitoring Dashboard
+
+    <div style="float:right;font-size:14px;margin-top:5px;">
+        <span id="username">Admin</span> |
+        <span id="datetime"></span> |
+        <span style="color:#28a745;font-weight:bold;color: #dc3545;">● LIVE             </span>
+       
+    </div>
+</div>
+
+
+
+<div class="navbar">
+    <a href="/pages/devices">Devices</a>
+    <a href="/pages/bandwidth">Bandwidth</a>
+    <a href="/pages/alerts">Alerts</a>
+    <a href="/pages/logs">Logs</a>
+    <a href="/pages/reports">Reports</a>
+    <a href="/pages/settings">Settings</a>
+    <a href="/pages/profile">Profile</a>
+    <a href="/pages/help">Help</a>
+    <button onclick="logout()" style="float:right;background:#dc3545;color:white;border:none;padding:8px 14px;border-radius:5px;cursor:pointer;">
+        Logout
+    </button>
+</div>
+
+<div class="main-content">
+
+    <h3 class="section-title">Network Overview</h3>
+
+    <!-- KPI CARDS -->
+    <div class="cards">
+        <div class="card">
+            <h3>Total Devices</h3>
+            <p id="totalDevices">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Online Devices</h3>
+            <p id="onlineDevices">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Offline Devices</h3>
+            <p id="offlineDevices">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Alerts</h3>
+            <p id="totalAlerts">0</p>
+        </div>
+    </div>
+    
+   
+
+    <!-- BANDWIDTH CHART -->
+    <h3 class="section-title">Bandwidth Usage</h3>
+    <canvas id="bandwidthChart" height="100"></canvas>
+
+   
+
+</div>
+
+<!-- SOCKET.IO -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+socket.on('newDevice', function(data){
+    alert("New Device Detected!\nIP: " + data.ip + "\nMAC: " + data.mac);
+});
+</script>
+
+<!-- CHART JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+let bandwidthChart;
+let deviceChart;
+
+function loadDashboard() {
+
+    /* DEVICE KPI + PIE */
+    fetch('/devices/list')
+    .then(res => res.json())
+    .then(data => {
+
+        let total = data.length;
+        let online = data.filter(d => d.status === 'Online').length;
+        let offline = total - online;
+
+        document.getElementById("totalDevices").innerText = total;
+        document.getElementById("onlineDevices").innerText = online;
+        document.getElementById("offlineDevices").innerText = offline;
+
+        if (deviceChart) deviceChart.destroy();
+
+deviceChart = new Chart(document.getElementById("deviceChart"), {
+    type: 'doughnut',
+    data: {
+        labels: ['Online Devices', 'Offline Devices'],
+        datasets: [{
+            data: [online, offline],
+            backgroundColor: [
+                '#28a745',   // green
+                '#dc3545'    // red
+            ],
+            borderWidth: 0,
+            hoverOffset: 12
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    font: {
+                        size: 14
+                    },
+                    color: '#333'
+                }
+            }
+        },
+        cutout: '65%'
+    }
+});
+
+
+    });
+
+    /* ALERT COUNT */
+    fetch('/alerts/list')
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("totalAlerts").innerText = data.length;
+    });
+
+    /* BANDWIDTH CHART */
+    fetch('/bandwidth/list')
+    .then(res => res.json())
+    .then(data => {
+
+        let labels = data.slice(0,10).map(d => d.ip);
+        let values = data.slice(0,10).map(d => parseInt(d.bandwidth_usage));
+
+        if (bandwidthChart) bandwidthChart.destroy();
+
+        bandwidthChart = new Chart(document.getElementById("bandwidthChart"), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Usage (MB)',
+                    data: values,
+                    borderWidth: 2,
+                    fill: false
+                }]
+            }
+        });
+
+    });
+
+}
+
+/* LOAD FIRST TIME */
+loadDashboard();
+
+/* AUTO REFRESH EVERY 10 SECONDS */
+setInterval(loadDashboard, 10000);
+
+function logout() {
+
+    fetch('/auth/logout')
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+        window.location = "/";
+    });
+
+}
+function updateDateTime() {
+    let now = new Date();
+    document.getElementById("datetime").innerText =
+        now.toLocaleDateString() + " " + now.toLocaleTimeString();
+}
+
+setInterval(updateDateTime, 1000);
+updateDateTime();
+
+
+</script>
+<div class="footer">
+    © 2026 WiFi Monitoring System | Design  by OG
+</div>
+
+</body>
+</html>

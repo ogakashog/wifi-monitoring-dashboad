@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Devices</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="/images/brouse.png">
+</head>
+
+<body>
+
+    <h2>Connected Devices</h2>
+
+    <button onclick="window.location.href='/pages/dashboard'">Back to Dashboard</button>
+
+   
+
+    <hr>
+    <button onclick="scanNow()">Scan Network Now</button>
+
+    <br><br>
+
+    <h3>Device List</h3>
+
+    <table border="1" width="80%" align="center" id="tbl">
+    </table>
+
+    <script>
+
+        // Load devices
+        function loadDevices() {
+
+            fetch('/devices/list')
+                .then(res => res.json())
+                .then(data => {
+
+                    let html = "<tr><th>ID</th><th>IP</th><th>MAC</th><th>Name</th><th>Status</th><th>Last Seen</th><th>Action</th></tr>";
+
+                    data.forEach(d => {
+                        html += `<tr>
+                        <td>${d.id}</td>
+                        <td>${d.ip}</td>
+                        <td>${d.mac}</td>
+                        <td>${d.name}</td>
+                       <td style="color:${d.status == 'Online' ? 'green' : 'red'}">
+    ${d.status}
+</td>
+
+                        <td>${d.last_seen}</td>
+                        <td>
+                            <button onclick="deleteDevice(${d.id})">Delete</button>
+                        </td>
+                     </tr>`;
+                    });
+
+                    document.getElementById("tbl").innerHTML = html;
+
+                });
+
+        }
+
+        // Add new device
+        
+
+        // Delete device
+        function deleteDevice(id) {
+
+            fetch('/devices/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: id })
+            })
+                .then(res => res.text())
+                .then(data => {
+                    alert(data);
+                    loadDevices();
+                });
+
+        }
+
+        // Load when page opens
+        loadDevices();
+        function scanNow() {
+
+            fetch('/scan/live')
+                .then(res => res.text())
+                .then(data => {
+                    alert(data);
+                    loadDevices();
+                });
+
+        }
+function addAlert() {
+
+    let m = document.getElementById("msg").value;
+
+    if(m == "") {
+        alert("Please enter alert message");
+        return;
+    }
+
+    fetch('/alerts/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: m })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+        document.getElementById("msg").value = "";
+        loadAlerts();
+    });
+
+}
+
+
+    </script>
+
+</body>
+
+</html>

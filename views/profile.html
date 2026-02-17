@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Profile</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="/images/brouse.png">
+</head>
+
+<body>
+
+<h2>Admin Profile</h2>
+
+<button onclick="window.location.href='/pages/dashboard'">Back to Dashboard</button>
+
+<hr>
+
+<div style="border:1px solid #ccc; padding:20px; width:50%; margin:auto; background:#f9f9f9;">
+
+    <h3>Profile Information</h3>
+
+    <p><b>Username:</b> admin</p>
+    <p><b>Role:</b> System Administrator</p>
+    <p><b>Email:</b> admin@wifimonitor.com</p>
+
+    <hr>
+
+    <h3>Change Password</h3>
+
+    <input type="password" id="old" placeholder="Old Password"><br><br>
+    <input type="password" id="new" placeholder="New Password"><br><br>
+
+    <button onclick="changePassword()">Update Password</button>
+
+</div>
+
+<script>
+function changePassword() {
+    let oldPass = document.getElementById("old").value;
+    let newPass = document.getElementById("new").value;
+
+    if(oldPass == "" || newPass == "") {
+        alert("Please fill all fields");
+        return;
+    }
+
+    alert("Password change feature can be implemented here.");
+}
+</script>
+
+</body>
+</html>

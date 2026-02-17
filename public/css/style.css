@@ -1,0 +1,110 @@
+/* ===== VIEW PAGES PROFESSIONAL LIGHT THEME ===== */
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    text-align: center;
+    background: #eef2f7;
+    margin: 0;
+    padding: 0;
+}
+
+/* PAGE HEADINGS */
+h2 {
+    color: #4facfe;
+    margin-top: 25px;
+}
+
+/* BACK LINK */
+a {
+    text-decoration: none;
+    color: #4facfe;
+    font-weight: 600;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* MAIN SECTION BOX */
+.section-box {
+    border: 1px solid #e3e8ef;
+    padding: 25px;
+    width: 75%;
+    margin: 25px auto;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.08);
+}
+
+/* INPUT FIELDS */
+input, select {
+    padding: 9px;
+    border: 1px solid #dcdfe6;
+    border-radius: 6px;
+    width: 230px;
+    margin-top: 6px;
+}
+
+/* BUTTONS */
+button {
+    background: #4facfe;
+    color: white;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #00c6ff;
+}
+
+/* TABLE STYLE */
+table {
+    width: 90%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 0 10px rgba(0,0,0,0.08);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #e3e8ef;
+}
+
+th {
+    background: #f1f5ff;
+    color: #4facfe;
+}
+
+/* STATUS COLORS (CORRECT METHOD) */
+.online {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.offline {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+/* RESPONSIVE */
+@media(max-width: 768px) {
+
+    .section-box {
+        width: 95%;
+    }
+
+    input, select {
+        width: 90%;
+    }
+
+    table {
+        width: 100%;
+    }
+}

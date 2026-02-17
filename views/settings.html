@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>System Settings</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="/images/brouse.png">
+</head>
+
+<body>
+
+<h2>System Settings</h2>
+
+<button onclick="window.location.href='/pages/dashboard'">Back to Dashboard</button>
+
+<hr>
+
+<div style="border:1px solid #ccc; padding:20px; width:60%; margin:auto; background:#f9f9f9;">
+
+<h3>Scan Settings</h3>
+
+<p>Automatic Scan Interval (minutes)</p>
+<input type="number" id="interval"><br><br>
+
+<hr>
+
+<h3>Alert Settings</h3>
+
+<input type="checkbox" id="email"> Enable Email Alerts<br><br>
+
+<input type="checkbox" id="sound"> Enable Sound Alerts<br><br>
+
+<button onclick="saveSettings()">Save Settings</button>
+
+ <hr>
+
+    <h3>Add Device (Test Entry)</h3>
+
+    IP Address:<br>
+    <input id="ip"><br><br>
+
+    MAC Address:<br>
+    <input id="mac"><br><br>
+
+    Device Name:<br>
+    <input id="name"><br><br>
+
+    <button onclick="addDevice()">Add Device</button>
+
+    <hr>
+
+<h3>Add Test Alert</h3>
+
+<input id="msg" placeholder="Alert Message"><br><br>
+
+<button onclick="addAlert()">Add Alert</button>
+
+<hr>
+
+<h3>Add Bandwidth Record (Test)</h3>
+
+IP Address:<br>
+<input id="bandwidth_ip"><br><br>
+
+
+Usage (MB):<br>
+<input id="usage" type="number"><br><br>
+
+<button onclick="addRecord()">Add Record</button>
+
+<hr>
+
+<h3>Add Test Log</h3>
+
+<input id="event" placeholder="Event Name"><br><br>
+<input id="desc" placeholder="Description"><br><br>
+
+<button onclick="addLog()">Add Log</button>
+
+</div>
+
+
+
+<script>
+
+// Load current settings
+function loadSettings() {
+
+    fetch('/settings/get')
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("interval").value = data.scan_interval;
+
+        document.getElementById("email").checked = data.email_alert == 1;
+        document.getElementById("sound").checked = data.sound_alert == 1;
+
+    });
+
+}
+
+// Save settings
+function saveSettings() {
+
+    let interval = document.getElementById("interval").value;
+    let email = document.getElementById("email").checked ? 1 : 0;
+    let sound = document.getElementById("sound").checked ? 1 : 0;
+
+    if(interval == "" || interval <= 0) {
+        alert("Please enter valid interval");
+        return;
+    }
+
+    fetch('/settings/update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            interval: interval,
+            email: email,
+            sound: sound
+        })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+    });
+
+}
+
+// Load settings on page open
+loadSettings();
+
+function addDevice() {
+
+            let ip = document.getElementById("ip").value;
+            let mac = document.getElementById("mac").value;
+            let name = document.getElementById("name").value;
+
+            if (ip == "" || mac == "" || name == "") {
+                alert("Please fill all fields");
+                return;
+            }
+
+            fetch('/devices/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ip: ip,
+                    mac: mac,
+                    name: name
+                })
+            })
+                .then(res => res.text())
+                .then(data => {
+                    alert(data);
+
+                    document.getElementById("ip").value = "";
+                    document.getElementById("mac").value = "";
+                    document.getElementById("name").value = "";
+
+                    loadDevices();
+                });
+
+        }
+
+
+function addRecord() {
+
+    let ip = document.getElementById("bandwidth_ip").value;
+    let usage = document.getElementById("usage").value;
+
+    if (!ip.trim() || !usage.trim()) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    fetch('/bandwidth/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            ip: ip,
+            usage: usage
+        })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+
+        document.getElementById("bandwidth_ip").value = "";
+        document.getElementById("usage").value = "";
+    });
+
+}
+
+
+function addLog() {
+
+    let e = document.getElementById("event").value;
+    let d = document.getElementById("desc").value;
+
+    if(e == "" || d == "") {
+        alert("Please enter all details");
+        return;
+    }
+
+    fetch('/logs/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            event: e,
+            description: d
+        })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+    });
+
+}
+
+
+
+function addAlert() {
+
+    let msg = document.getElementById("msg").value;
+
+    if(msg == "") {
+        alert("Enter alert message");
+        return;
+    }
+
+    fetch('/alerts/add', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+    });
+
+}
+
+
+
+</script>
+
+</body>
+</html>

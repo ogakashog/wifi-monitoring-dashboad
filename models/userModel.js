@@ -1,0 +1,1 @@
+const db=require('../config/db'); exports.checkUser=(u,p,cb)=>db.query('SELECT * FROM users WHERE username=? AND password=?',[u,p],cb);

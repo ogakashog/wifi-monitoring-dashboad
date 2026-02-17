@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Alerts</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="/images/brouse.png">
+</head>
+
+<body>
+
+<h2>System Alerts</h2>
+
+<button onclick="window.location.href='/pages/dashboard'">Back to Dashboard</button>
+
+
+
+<hr>
+
+<h3>Alerts List</h3>
+
+<table border="1" width="80%" align="center" id="tbl">
+</table>
+
+<script>
+
+// Load alerts
+function loadAlerts() {
+
+    fetch('/alerts/list')
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "<tr><th>ID</th><th>Message</th><th>Time</th><th>Action</th></tr>";
+
+        data.forEach(d => {
+            html += `<tr>
+                        <td>${d.id}</td>
+                        <td>${d.message}</td>
+                        <td>${d.alert_time}</td>
+                        <td>
+                            <button onclick="deleteAlert(${d.id})">Delete</button>
+                        </td>
+                     </tr>`;
+        });
+
+        document.getElementById("tbl").innerHTML = html;
+
+    });
+
+}
+
+
+// Delete alert
+function deleteAlert(id) {
+
+    fetch('/alerts/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+        loadAlerts();
+    });
+
+}
+
+// Load alerts when page opens
+loadAlerts();
+
+</script>
+
+</body>
+</html>

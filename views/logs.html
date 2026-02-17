@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>System Logs</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="/images/brouse.png">
+</head>
+
+<body>
+
+<h2>System Logs</h2>
+
+<button onclick="window.location.href='/pages/dashboard'">Back to Dashboard</button>
+
+
+<hr>
+
+<h3>Logs List</h3>
+
+<table border="1" width="80%" align="center" id="tbl">
+</table>
+
+<script>
+
+// Load logs automatically
+function loadLogs() {
+
+    fetch('/logs/list')
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "<tr><th>ID</th><th>Event</th><th>Description</th><th>Time</th></tr>";
+
+        data.forEach(d => {
+            html += `<tr>
+                        <td>${d.id}</td>
+                        <td>${d.event}</td>
+                        <td>${d.description}</td>
+                        <td>${d.log_time}</td>
+                     </tr>`;
+        });
+
+        document.getElementById("tbl").innerHTML = html;
+
+    });
+
+}
+
+// Add new log
+
+// Load logs when page opens
+loadLogs();
+
+</script>
+
+</body>
+</html>

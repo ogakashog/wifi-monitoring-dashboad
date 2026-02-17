@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Bandwidth Monitoring</title>
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/images/brouse.png">
+</head>
+
+<body>
+
+<h2>Bandwidth Monitoring</h2>
+
+<button onclick="window.location.href='/pages/dashboard'">Back to Dashboard</button>
+
+
+<hr>
+
+<h3>Bandwidth Records</h3>
+
+<table border="1" width="80%" align="center" id="tbl"></table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<hr>
+
+<h3>Bandwidth Chart</h3>
+
+<canvas id="chart" width="400" height="200"></canvas>
+
+
+
+<script>
+
+function loadData() {
+
+    fetch('/bandwidth/list')
+    .then(res => res.json())
+    .then(data => {
+
+        let html = "<tr><th>ID</th><th>IP</th><th>Usage (MB)</th><th>Time</th><th>Action</th></tr>";
+
+      data.forEach(d => {
+    html += `<tr>
+        <td>${d.id}</td>
+        <td>${d.ip}</td>
+        <td>${d.bandwidth_usage}</td>
+        <td>${d.record_time}</td>
+        <td>
+            <button onclick="deleteRecord(${d.id})">Delete</button>
+        </td>
+    </tr>`;
+});
+
+
+        document.getElementById("tbl").innerHTML = html;
+
+        loadChart(data);
+
+    });
+
+}
+
+
+
+function loadChart(data) {
+
+    let labels = [];
+    let values = [];
+
+    data.slice(0,10).forEach(d => {
+        labels.push(d.ip);
+        values.push(parseInt(d.bandwidth_usage));
+    });
+
+    new Chart(document.getElementById('chart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Bandwidth Usage (MB)',
+                data: values,
+                backgroundColor: 'green'
+            }]
+        }
+    });
+
+}
+
+
+// Delete record
+function deleteRecord(id) {
+
+    fetch('/bandwidth/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: id })
+    })
+    .then(res => res.text())
+    .then(data => {
+        alert(data);
+        loadData();
+    });
+
+}
+
+// Load chart
+function loadChart(data) {
+
+    let labels = [];
+    let values = [];
+
+    data.forEach(d => {
+        labels.push(d.ip);
+        values.push(parseInt(d.bandwidth_usage));
+    });
+
+    new Chart(document.getElementById('chart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Bandwidth Usage (MB)',
+                data: values,
+                backgroundColor: 'green'
+            }]
+        }
+    });
+
+}
+
+// Load on page open
+loadData();
+
+</script>
+
+</body>
+</html>

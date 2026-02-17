@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" href="/images/brouse.png">
+</head>
+
+<body>
+
+<h2>System Reports</h2>
+
+<button onclick="window.location.href='/pages/dashboard'">Back to Dashboard</button>
+
+<hr>
+
+<div style="border:1px solid #ccc; padding:20px; width:70%; margin:auto; background:#f9f9f9;">
+
+<h3>Generate Reports</h3>
+
+<p>Select Report Type:</p>
+
+<select id="type">
+    <option value="devices">Device Report</option>
+    <option value="bandwidth">Bandwidth Report</option>
+    <option value="alerts">Alert Report</option>
+    <option value="logs">Log Report</option>
+</select>
+
+<br><br>
+
+<p>Select Date Range:</p>
+
+From: <input type="date" id="from">
+To: <input type="date" id="to">
+
+<br><br>
+
+<button onclick="generateCSV()">Download CSV</button>
+<button onclick="generatePDF()">Download PDF</button>
+
+</div>
+
+<hr>
+
+<h3>Report Output</h3>
+
+<div id="output" style="padding:20px;">
+Report will be generated here...
+</div>
+
+<script>
+
+function generateCSV() {
+
+    let type = document.getElementById("type").value;
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+
+    if(from == "" || to == "") {
+        alert("Please select date range");
+        return;
+    }
+
+    document.getElementById("output").innerHTML =
+        "<b>" + type + "</b> CSV Report generated from " + from + " to " + to;
+
+    window.location = "/reports/csv/" + type;
+}
+
+function generatePDF() {
+
+    let type = document.getElementById("type").value;
+    let from = document.getElementById("from").value;
+    let to = document.getElementById("to").value;
+
+    if(from == "" || to == "") {
+        alert("Please select date range");
+        return;
+    }
+
+    document.getElementById("output").innerHTML =
+        "<b>" + type + "</b> PDF Report generated from " + from + " to " + to;
+
+    window.location = "/reports/pdf/" + type;
+}
+
+</script>
+
+</body>
+</html>
